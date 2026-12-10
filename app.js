@@ -121,7 +121,7 @@ unlockForm.addEventListener('submit', async event => {
     const material = await crypto.subtle.importKey(
       'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
     );
-    const records = await decryptCatalog('catalogo.enc', material);
+    const records = await decryptCatalog('catalogo.enc?v=clave-v2', material);
     partKey = material;
     index = records.map(record => ({
       record,
@@ -507,7 +507,7 @@ async function selectSearchMode(showParts) {
   partLoad = 'loading';
   renderParts();
   try {
-    parts = await decryptCatalog('partes.enc?v=lista-ansul-completa-20261210', material);
+    parts = await decryptCatalog('partes.enc?v=clave-v2', material);
   } catch {
     partLoad = 'unavailable';
     partKey = material;
