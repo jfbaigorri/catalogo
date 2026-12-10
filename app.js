@@ -20,6 +20,10 @@ const translations = {
     secureContext: 'Abre el sitio por HTTPS o desde localhost.',
     locale: 'es-CL',
     heading: 'Busqueda Catalogo Ansul para RAFA',
+    language: 'Idioma',
+    credit: 'Creado y diseñado por A-Teams',
+    updated: 'Última actualización',
+    updateDetail: 'Lista completa de números de parte ANSUL',
     intro: 'Ingresa la contraseña para abrir el catálogo.',
     help: '¿Sin contraseña? Solicítala a tu administrador.',
     show: 'Mostrar',
@@ -58,7 +62,11 @@ const translations = {
     unavailable: 'The catalog is unavailable. Try again.',
     secureContext: 'Open the site over HTTPS or from localhost.',
     locale: 'en-US',
-    heading: 'Busqueda Catalogo Ansul para RAFA',
+    heading: 'Search the ANSUL Catalog for RAFA',
+    language: 'Language',
+    credit: 'Created and designed by A-Teams',
+    updated: 'Last updated',
+    updateDetail: 'Complete ANSUL parts list',
     intro: 'Enter the password to open the catalog.',
     help: 'Need a password? Ask your administrator.',
     show: 'Show',
@@ -88,6 +96,49 @@ const translations = {
     perTank: ' gal each',
     page: 'p.',
     note: 'For quotation purposes. Final design requires a risk assessment of the specific vehicle.'
+  },
+  pt: {
+    passphrase: 'Senha do catálogo',
+    unlock: 'Abrir catálogo',
+    unlocking: 'Abrindo catálogo…',
+    wrongPassword: 'Senha incorreta ou arquivo do catálogo corrompido.',
+    unavailable: 'O catálogo está indisponível. Tente novamente.',
+    secureContext: 'Abra o site por HTTPS ou pelo localhost.',
+    locale: 'pt-BR',
+    heading: 'Busca no Catálogo ANSUL para RAFA',
+    language: 'Idioma',
+    credit: 'Criado e desenvolvido por A-Teams',
+    updated: 'Última atualização',
+    updateDetail: 'Lista completa de códigos de peças ANSUL',
+    intro: 'Digite a senha para abrir o catálogo.',
+    help: 'Precisa de uma senha? Solicite ao administrador.',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    clear: 'Limpar',
+    latest: 'Mais recente',
+    order: ' · mais recentes primeiro',
+    source: 'Fonte',
+    example: 'Ex.: Caterpillar 966',
+    disclaimer: 'Este é um site de teste e não é uma página oficial da ANSUL ou da Johnson Controls.',
+    query: 'Marca ou modelo do equipamento',
+    results: 'Estimativas encontradas',
+    browse: count => 'Pesquise entre ' + count + ' estimativas.',
+    found: count => count + (count === 1 ? ' estimativa encontrada' : ' estimativas encontradas'),
+    limit: ' Informe um modelo mais específico para reduzir os resultados.',
+    none: 'Nenhum resultado. Tente a marca e o código do modelo.',
+    missing: 'Informação indisponível na estimativa',
+    share: 'Compartilhar',
+    copy: 'Copiar texto',
+    copyLabel: 'Texto da estimativa',
+    shareFailed: 'Use Copiar texto e cole a estimativa no WhatsApp.',
+    copied: 'Texto copiado.',
+    copyManually: 'Copie o texto selecionado.',
+    unknownDate: 'Data não identificada',
+    nozzles: 'Bicos',
+    tanks: 'Tanques',
+    perTank: ' gal cada',
+    page: 'pág.',
+    note: 'Referência para cotação. O projeto final exige uma avaliação de risco do veículo específico.'
   }
 };
 let t;
@@ -311,15 +362,18 @@ function render() {
 }
 
 function setLanguage(value) {
-  const selected = value === 'en' ? 'en' : 'es';
+  const selected = Object.hasOwn(translations, value) ? value : 'es';
   t = translations[selected];
   language.value = selected;
-  document.documentElement.lang = selected;
+  document.documentElement.lang = t.locale;
   document.querySelector('h1').textContent = t.heading;
-  document.querySelector('#site-credit-es').hidden = selected !== 'es';
-  document.querySelector('#site-credit-en').hidden = selected !== 'en';
-  document.querySelector('#last-update-es').hidden = selected !== 'es';
-  document.querySelector('#last-update-en').hidden = selected !== 'en';
+  language.setAttribute('aria-label', t.language);
+  document.querySelector('#site-credit').textContent = t.credit;
+  document.querySelector('#last-update-label').textContent = t.updated;
+  const updatedDate = document.querySelector('#last-update-date');
+  updatedDate.textContent = new Intl.DateTimeFormat(t.locale, { dateStyle: 'long', timeZone: 'UTC' })
+    .format(new Date(updatedDate.dateTime));
+  document.querySelector('#last-update-detail').textContent = t.updateDetail;
   intro.textContent = t.intro;
   document.querySelector('#access-help').textContent = t.help;
   clearQuery.textContent = t.clear;
@@ -378,12 +432,12 @@ const clearPart = document.querySelector('#clear-part');
 const partText = {
   es: {
     modes: 'Tipo de búsqueda', equipment: 'Por equipo', parts: 'Por número de parte',
-    label: 'Nombre o número de parte', example: 'Ej. LVS-5, nozzle o 448640', results: 'Partes encontradas', manual: 'Manual', source: 'Fuente',
+    label: 'Nombre o número de parte', example: 'Ej. LVS-5, boquilla o 448640', results: 'Partes encontradas', manual: 'Manual', source: 'Fuente',
     loading: 'Cargando el índice de partes…', unavailable: 'No se pudo abrir el índice. Vuelve a seleccionar Por número de parte para reintentar.',
     hint: 'Escribe al menos 2 caracteres del nombre o número de parte.', none: 'Sin coincidencias en el índice de partes.',
     count: n => n === 1 ? '1 número de parte encontrado' : n + ' números de parte encontrados',
     priceList: 'Lista de precios (PriceList)', all: 'Todas las listas', unlisted: 'Fuera de la lista de precios', more: 'Ver más partes',
-    showing: (shown, total) => 'Mostrando ' + shown + ' de ' + total, pages: 'pág. PDF', rows: 'filas'
+    showing: (shown, total) => 'Mostrando ' + shown + ' de ' + total, pages: 'pág. PDF', rows: 'filas', listSource: 'Lista Ansul', original: 'Descripción original'
   },
   en: {
     modes: 'Search type', equipment: 'By equipment', parts: 'By part number',
@@ -392,11 +446,25 @@ const partText = {
     hint: 'Enter at least 2 characters of the part name or number.', none: 'No matches in the parts index.',
     count: n => n === 1 ? '1 part number found' : n + ' part numbers found',
     priceList: 'Price list', all: 'All price lists', unlisted: 'Outside the price list', more: 'Show more parts',
-    showing: (shown, total) => 'Showing ' + shown + ' of ' + total, pages: 'PDF p.', rows: 'rows'
+    showing: (shown, total) => 'Showing ' + shown + ' of ' + total, pages: 'PDF p.', rows: 'rows', listSource: 'ANSUL List', original: 'Original description'
+  },
+  pt: {
+    modes: 'Tipo de busca', equipment: 'Por equipamento', parts: 'Por código de peça',
+    label: 'Nome ou código da peça', example: 'Ex.: LVS-5, bico ou 448640',
+    results: 'Peças encontradas', manual: 'Manual', source: 'Fonte',
+    loading: 'Carregando o índice de peças…',
+    unavailable: 'Não foi possível abrir o índice. Selecione Por código de peça para tentar novamente.',
+    hint: 'Digite pelo menos 2 caracteres do nome ou código da peça.',
+    none: 'Nenhum resultado no índice de peças.',
+    count: n => n === 1 ? '1 código de peça encontrado' : n + ' códigos de peça encontrados',
+    priceList: 'Lista de preços (PriceList)', all: 'Todas as listas', unlisted: 'Fora da lista de preços',
+    more: 'Mostrar mais peças', showing: (shown, total) => 'Mostrando ' + shown + ' de ' + total,
+    pages: 'pág. do PDF', rows: 'linhas', listSource: 'Lista Ansul', original: 'Descrição original'
   }
 };
 let partKey;
 let parts;
+let partTranslations;
 let partLoad = 'loading';
 const partsPerPage = 24;
 let partsLimit = partsPerPage;
@@ -424,7 +492,8 @@ function renderPriceLists(labels) {
   all.value = '';
   priceList.replaceChildren(all);
   for (const list of lists) {
-    const option = element('option', list);
+    const option = element('option', translateCatalogText(list));
+    option.title = list;
     option.value = list;
     priceList.append(option);
   }
@@ -436,9 +505,14 @@ function renderPriceLists(labels) {
   priceList.value = selection;
 }
 
+function translateCatalogText(text) {
+  const dictionary = partTranslations?.[language.value];
+  return dictionary && Object.hasOwn(dictionary, text) ? dictionary[text] : text;
+}
+
 function describeSource(source, labels) {
   if (source.rows?.length) {
-    const name = source.file === 'Ansul Price List (1).xlsx' ? 'Lista Ansul' : source.file;
+    const name = source.file === 'Ansul Price List (1).xlsx' ? labels.listSource : source.file;
     return labels.source + ': ' + name + ' · ' + labels.rows + ' ' + source.rows.join(', ');
   }
   if (!source.pages.length) return labels.source + ': ' + source.file;
@@ -447,14 +521,14 @@ function describeSource(source, labels) {
 
 function partAliases(description) {
   const words = [
-    [/\bnozzles?\b/, 'boquilla boquillas'],
+    [/\bnozzles?\b/, 'boquilla boquillas bico bicos'],
     [/\btanks?\b/, 'estanque estanques tanque tanques'],
-    [/\bbrackets?\b/, 'soporte soportes'],
-    [/\bcables?\b/, 'cable cables'],
+    [/\bbrackets?\b/, 'soporte soportes suporte suportes'],
+    [/\bcables?\b/, 'cable cables cabo cabos'],
     [/\bvalves?\b/, 'valvula valvulas'],
     [/\bcartridges?\b/, 'cartucho cartuchos'],
-    [/\bhoses?\b/, 'manguera mangueras'],
-    [/\bactuators?\b/, 'actuador actuadores'],
+    [/\bhoses?\b/, 'manguera mangueras mangueira mangueiras'],
+    [/\bactuators?\b/, 'actuador actuadores atuador atuadores'],
     [/\bagents?\b/, 'agente agentes']
   ];
   return words.filter(([pattern]) => pattern.test(description)).map(([, aliases]) => aliases).join(' ');
@@ -486,9 +560,10 @@ function renderParts() {
     const descriptions = [record.description, ...(record.descriptions ?? [])];
     const matchedDescription = descriptions.find(text => {
       const description = normalize(text);
-      const name = description + ' ' + partAliases(description);
-      const compactName = description.replaceAll(' ', '');
-      return tokens.every(token => name.includes(token) || compactName.includes(token));
+      const localized = normalize(translateCatalogText(text));
+      const keywords = [description, localized, partAliases(description), localized.replaceAll(' ', ''),
+        description.replaceAll(' ', '')].join(' ');
+      return tokens.every(token => keywords.includes(token));
     });
     if (matchedDescription) return [{record, rank: 4, matchedDescription}];
     return [];
@@ -500,7 +575,14 @@ function renderParts() {
     const item = element('li');
     const expandable = record.sources.length > 1;
     const title = element(expandable ? 'summary' : 'div');
-    title.append(element('strong', record.number), element('span', matchedDescription ?? record.description));
+    const original = matchedDescription ?? record.description;
+    const description = translateCatalogText(original);
+    title.append(element('strong', record.number), element('span', description));
+    if (description !== original) {
+      const originalLine = element('span', labels.original + ': ' + original);
+      originalLine.className = 'part-manual';
+      title.append(originalLine);
+    }
     const sourceLine = element('span', describeSource(record.sources[0], labels));
     sourceLine.className = 'part-manual';
     title.append(sourceLine);
@@ -536,7 +618,9 @@ async function selectSearchMode(showParts) {
   partLoad = 'loading';
   renderParts();
   try {
-    parts = await decryptCatalog('partes.enc?v=por-price-list', material);
+    const catalog = await decryptCatalog('partes.enc?v=idiomas-es-en-pt', material);
+    parts = catalog.parts;
+    partTranslations = catalog.translations;
     renderPriceLists(partText[language.value]);
     priceList.disabled = false;
   } catch {
