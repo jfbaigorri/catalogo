@@ -133,3 +133,23 @@ footer .wrap { padding: .8rem 0 calc(.8rem + env(safe-area-inset-bottom)); }
 .part-single { min-height:48px; padding:.7rem .9rem; overflow-wrap:anywhere; }
 .part-single strong { color:var(--navy); margin-right:.7rem; font-variant-numeric:tabular-nums; }
 .part-manual { display:block; margin-top:.3rem; color:var(--muted); font-size:.875rem; }
+
+.parts-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .75rem; }
+.family-control { position: relative; }
+.family-control::after {
+  content: ""; position: absolute; right: 1.1rem; top: 1.2rem; width: 8px; height: 8px;
+  border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
+}
+#part-family {
+  appearance: none; width: 100%; min-height: 52px; padding: .65rem 2.3rem .65rem .9rem;
+  color: var(--ink); font: inherit; background: white; border: 1px solid var(--field); border-radius: 12px;
+  text-overflow: ellipsis;
+}
+#more-parts {
+  display: block; width: 100%; margin-top: .75rem; color: var(--navy);
+  background: white; border: 1px solid var(--field);
+}
+#more-parts:hover { background: var(--canvas); }
+@media (max-width: 38rem) {
+  .parts-controls { grid-template-columns: 1fr; }
+}

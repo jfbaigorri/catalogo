@@ -369,6 +369,19 @@ language.addEventListener('change', () => {
 const equipmentMode = document.querySelector('#equipment-mode');
 const partsMode = document.querySelector('#parts-mode');
 const partsPanel = document.querySelector('#parts-panel');
+const partFamily = document.querySelector('#part-family');
+const moreParts = document.querySelector('#more-parts');
+const familyNames = {
+  a101: 'A-101', checkfire: 'CHECKFIRE', lvs: 'LVS', n101: 'N-101', qir: 'QIR',
+  piranha: 'PIRANHA', r102: 'R-102', inergen: 'INERGEN', igs300: 'IGS-300',
+  sapphire: 'SAPPHIRE', fm200: 'FM-200', co2: 'CO₂', autopulse: 'AUTOPULSE', vesda: 'VESDA',
+  vehicle: { es: 'Vehículos · componentes compartidos', en: 'Vehicle systems · shared components' },
+  kitchen: { es: 'Cocinas · componentes generales', en: 'Kitchen systems · general components' },
+  foam: { es: 'Espuma', en: 'Foam' },
+  drychemical: { es: 'Polvo químico e industriales', en: 'Dry chemical and industrial systems' },
+  extinguishers: { es: 'Extintores', en: 'Extinguishers' },
+  other: { es: 'Otras partes', en: 'Other parts' }
+};
 const partInput = document.querySelector('#part-query');
 const partStatus = document.querySelector('#parts-status');
 const partResults = document.querySelector('#part-results');
@@ -380,7 +393,8 @@ const partText = {
     loading: 'Cargando el índice de partes…', unavailable: 'No se pudo abrir el índice. Vuelve a seleccionar Por número de parte para reintentar.',
     hint: 'Escribe al menos 2 caracteres del nombre o número de parte.', none: 'Sin coincidencias en el índice de partes.',
     count: n => n === 1 ? '1 número de parte encontrado' : n + ' números de parte encontrados',
-    limit: ' · escribe más caracteres para acotar la búsqueda', pages: 'pág. PDF', rows: 'filas'
+    family: 'Familia de partes', all: 'Todas las familias', more: 'Ver más partes',
+    showing: (shown, total) => 'Mostrando ' + shown + ' de ' + total, pages: 'pág. PDF', rows: 'filas'
   },
   en: {
     modes: 'Search type', equipment: 'By equipment', parts: 'By part number',
@@ -388,12 +402,16 @@ const partText = {
     loading: 'Loading the parts index…', unavailable: 'Could not open the index. Select By part number again to retry.',
     hint: 'Enter at least 2 characters of the part name or number.', none: 'No matches in the parts index.',
     count: n => n === 1 ? '1 part number found' : n + ' part numbers found',
-    limit: ' · enter more characters to narrow the results', pages: 'PDF p.', rows: 'rows'
+    family: 'Part family', all: 'All families', more: 'Show more parts',
+    showing: (shown, total) => 'Showing ' + shown + ' of ' + total, pages: 'PDF p.', rows: 'rows'
   }
 };
 let partKey;
 let parts;
 let partLoad = 'loading';
+const partsPerPage = 24;
+let partsLimit = partsPerPage;
+const partNumberOrder = new Intl.Collator('en', { numeric: true });
 
 function translateParts() {
   const labels = partText[language.value];
@@ -403,6 +421,17 @@ function translateParts() {
   document.querySelector('#parts-label').textContent = labels.label;
   partInput.placeholder = labels.example;
   clearPart.textContent = t.clear;
+  document.querySelector('#part-family-label').textContent = labels.family;
+  moreParts.textContent = labels.more;
+  const selectedFamily = partFamily.value;
+  partFamily.replaceChildren(element('option', labels.all));
+  partFamily.firstElementChild.value = '';
+  for (const [id, name] of Object.entries(familyNames)) {
+    const option = element('option', typeof name === 'string' ? name : name[language.value]);
+    option.value = id;
+    partFamily.append(option);
+  }
+  partFamily.value = selectedFamily;
   partResults.setAttribute('aria-label', labels.results);
   renderParts();
 }
@@ -438,11 +467,15 @@ function renderParts() {
   const tokens = query.split(' ');
   clearPart.hidden = !partInput.value;
   partResults.replaceChildren();
-  if (!parts || term.length < 2) {
+  moreParts.hidden = true;
+  const family = partFamily.value;
+  if (!parts || (term.length < 2 && (!family || query))) {
     partStatus.textContent = parts ? labels.hint : labels[partLoad];
     return;
   }
   const matches = parts.flatMap(record => {
+    if (family && !record.families?.includes(family)) return [];
+    if (!query) return [{record, rank: 0}];
     if (record.number === exactNumber) return [{record, rank: 0}];
     const compactNumber = normalize(record.number).replaceAll(' ', '').toUpperCase();
     if (compactNumber === term) return [{record, rank: 1}];
@@ -457,12 +490,11 @@ function renderParts() {
     });
     if (matchedDescription) return [{record, rank: 4, matchedDescription}];
     return [];
-  }).sort((a, b) => a.rank - b.rank);
-  const limit = 12;
-  partStatus.textContent = matches.length
-    ? labels.count(matches.length) + (matches.length > limit ? labels.limit : '')
-    : labels.none;
-  for (const {record, matchedDescription} of matches.slice(0, limit)) {
+  }).sort((a, b) => a.rank - b.rank || partNumberOrder.compare(a.record.number, b.record.number));
+  moreParts.hidden = matches.length <= partsLimit;
+  partStatus.textContent = moreParts.hidden ? (matches.length ? labels.count(matches.length) : labels.none)
+    : labels.showing(partsLimit, matches.length);
+  for (const {record, matchedDescription} of matches.slice(0, partsLimit)) {
     const item = element('li');
     const expandable = record.sources.length > 1;
     const title = element(expandable ? 'summary' : 'div');
@@ -502,7 +534,8 @@ async function selectSearchMode(showParts) {
   partLoad = 'loading';
   renderParts();
   try {
-    parts = await decryptCatalog('partes.enc?v=clave-v2', material);
+    parts = await decryptCatalog('partes.enc?v=familias-ansul', material);
+    partFamily.disabled = false;
   } catch {
     partLoad = 'unavailable';
     partKey = material;
@@ -512,7 +545,18 @@ async function selectSearchMode(showParts) {
 
 equipmentMode.addEventListener('click', () => selectSearchMode(false));
 partsMode.addEventListener('click', () => selectSearchMode(true));
-partInput.addEventListener('input', renderParts);
+function resetPartResults() {
+  partsLimit = partsPerPage;
+  renderParts();
+}
+partInput.addEventListener('input', resetPartResults);
+partFamily.addEventListener('change', resetPartResults);
+moreParts.addEventListener('click', () => {
+  const next = partsLimit;
+  partsLimit += partsPerPage;
+  renderParts();
+  partResults.children[next]?.querySelector('summary, .part-single')?.focus();
+});
 partInput.addEventListener('keydown', event => {
   if (event.key !== 'ArrowDown') return;
   const first = partResults.querySelector('summary, .part-single');
@@ -522,7 +566,7 @@ partInput.addEventListener('keydown', event => {
 });
 clearPart.addEventListener('click', () => {
   partInput.value = '';
-  renderParts();
+  resetPartResults();
   partInput.focus();
 });
 
