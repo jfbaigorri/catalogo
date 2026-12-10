@@ -620,7 +620,7 @@ async function selectSearchMode(showParts) {
   partLoad = 'loading';
   renderParts();
   try {
-    const catalog = await decryptCatalog('partes.enc?v=catalogo-trilingue', material);
+    const catalog = await decryptCatalog('partes.enc?v=catalogo-trilingue-20261210', material);
     parts = Array.isArray(catalog) ? catalog : catalog.parts;
     partTranslations = catalog.translations;
     renderPriceLists(partText[language.value]);
