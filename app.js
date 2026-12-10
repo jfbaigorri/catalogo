@@ -620,8 +620,8 @@ async function selectSearchMode(showParts) {
   partLoad = 'loading';
   renderParts();
   try {
-    const catalog = await decryptCatalog('partes.enc?v=idiomas-es-en-pt', material);
-    parts = catalog.parts;
+    const catalog = await decryptCatalog('partes.enc?v=catalogo-trilingue', material);
+    parts = Array.isArray(catalog) ? catalog : catalog.parts;
     partTranslations = catalog.translations;
     renderPriceLists(partText[language.value]);
     priceList.disabled = false;
