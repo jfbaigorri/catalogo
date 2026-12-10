@@ -487,7 +487,9 @@ function translateParts() {
 
 function renderPriceLists(labels) {
   const selection = priceList.value;
-  const lists = [...new Set(parts?.flatMap(record => record.priceLists) ?? [])].sort(partNumberOrder.compare);
+  const labelsOrder = new Intl.Collator(t.locale, { numeric: true });
+  const lists = [...new Set(parts?.flatMap(record => record.priceLists) ?? [])]
+    .sort((a, b) => labelsOrder.compare(translateCatalogText(a), translateCatalogText(b)));
   const all = element('option', labels.all);
   all.value = '';
   priceList.replaceChildren(all);
