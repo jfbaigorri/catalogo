@@ -26,7 +26,7 @@ jobs:
       - name: Stage static site
         run: |
           mkdir _site
-          cp index.html app.js styles.css ansul.png icon.png inter-latin.woff2 inter-OFL.txt catalogo.enc partes.enc _site/
+          cp index.html app.js sw.js styles.css ansul.png icon.png inter-latin.woff2 inter-OFL.txt catalogo.enc partes.enc _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

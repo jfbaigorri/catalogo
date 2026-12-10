@@ -85,6 +85,7 @@ button:disabled { opacity: .65; cursor: wait; }
 }
 :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 .help { margin: .9rem 0 0; text-align: center; }
+.offline-status { margin: -.6rem 0 1.25rem; text-align: left; }
 #unlock-status { margin: .75rem 0 0; }
 #unlock-status:empty { margin: 0; }
 #status, .help, #unlock-status, .feedback, .source, .quote-note { color: var(--muted); font-size: .875rem; }

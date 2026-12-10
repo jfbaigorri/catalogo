@@ -9,6 +9,7 @@ const language = document.querySelector('#language');
 const intro = document.querySelector('#intro');
 const clearQuery = document.querySelector('#clear-query');
 const togglePassword = document.querySelector('#toggle-password');
+const offlineStatus = document.querySelector('#offline-status');
 const quoteNote = document.querySelector('#quote-note');
 const translations = {
   es: {
@@ -25,6 +26,9 @@ const translations = {
     updated: 'Última actualización',
     updateDetail: 'Lista completa de números de parte ANSUL',
     intro: 'Ingresa la contraseña para abrir el catálogo.',
+    offlinePreparing: 'Preparando el catálogo para usarlo sin internet…',
+    offlineReady: 'Catálogo listo para usar sin internet en este navegador.',
+    offlineUnavailable: 'No se pudo preparar el catálogo sin internet. Recarga la página con conexión.',
     help: '¿Sin contraseña? Solicítala a tu administrador.',
     show: 'Mostrar',
     hide: 'Ocultar',
@@ -68,6 +72,9 @@ const translations = {
     updated: 'Last updated',
     updateDetail: 'Complete ANSUL parts list',
     intro: 'Enter the password to open the catalog.',
+    offlinePreparing: 'Preparing the catalog for offline use…',
+    offlineReady: 'The catalog is ready to use offline in this browser.',
+    offlineUnavailable: 'Could not prepare the catalog for offline use. Reload the page while connected.',
     help: 'Need a password? Ask your administrator.',
     show: 'Show',
     hide: 'Hide',
@@ -111,6 +118,9 @@ const translations = {
     updated: 'Última atualização',
     updateDetail: 'Lista completa de códigos de peças ANSUL',
     intro: 'Digite a senha para abrir o catálogo.',
+    offlinePreparing: 'Preparando o catálogo para uso sem internet…',
+    offlineReady: 'O catálogo está pronto para uso sem internet neste navegador.',
+    offlineUnavailable: 'Não foi possível preparar o catálogo para uso sem internet. Recarregue a página com conexão.',
     help: 'Precisa de uma senha? Solicite ao administrador.',
     show: 'Mostrar',
     hide: 'Ocultar',
@@ -150,6 +160,40 @@ function normalize(value) {
 
 let index = [];
 let unlockState = '';
+let offlineState = 'offlinePreparing';
+
+function setOfflineState(state) {
+  offlineState = state;
+  offlineStatus.textContent = t[state];
+  offlineStatus.hidden = false;
+}
+
+async function prepareOffline() {
+  if (!('serviceWorker' in navigator)) {
+    setOfflineState('offlineUnavailable');
+    return;
+  }
+
+  const workers = navigator.serviceWorker;
+  if (workers.controller) setOfflineState('offlineReady');
+  workers.addEventListener('controllerchange', () => {
+    if (workers.controller) setOfflineState('offlineReady');
+  });
+
+  try {
+    const registration = await workers.register('./sw.js');
+    if (!workers.controller && registration.installing) {
+      const installing = registration.installing;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'redundant' && !workers.controller) {
+          setOfflineState('offlineUnavailable');
+        }
+      });
+    }
+  } catch {
+    if (!workers.controller) setOfflineState('offlineUnavailable');
+  }
+}
 
 function showUnlockState(state) {
   unlockState = state;
@@ -385,6 +429,7 @@ function setLanguage(value) {
   document.querySelector('label[for="passphrase"]').textContent = t.passphrase;
   unlockButton.textContent = t.unlock;
   showUnlockState(unlockState);
+  setOfflineState(offlineState);
   results.setAttribute('aria-label', t.results);
   translateParts();
   render();
@@ -660,3 +705,4 @@ clearPart.addEventListener('click', () => {
 });
 
 setLanguage(savedLanguage);
+prepareOffline();
