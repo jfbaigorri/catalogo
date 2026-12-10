@@ -19,7 +19,7 @@ const translations = {
     unavailable: 'El catálogo no está disponible. Vuelve a intentarlo.',
     secureContext: 'Abre el sitio por HTTPS o desde localhost.',
     locale: 'es-CL',
-    heading: 'Consulta de estimaciones',
+    heading: 'Busqueda Catalogo Ansul para RAFA',
     intro: 'Ingresa la contraseña para abrir el catálogo.',
     help: '¿Sin contraseña? Solicítala a tu administrador.',
     show: 'Mostrar',
@@ -58,7 +58,7 @@ const translations = {
     unavailable: 'The catalog is unavailable. Try again.',
     secureContext: 'Open the site over HTTPS or from localhost.',
     locale: 'en-US',
-    heading: 'Find an estimate',
+    heading: 'Busqueda Catalogo Ansul para RAFA',
     intro: 'Enter the password to open the catalog.',
     help: 'Need a password? Ask your administrator.',
     show: 'Show',
@@ -438,7 +438,8 @@ function renderPriceLists(labels) {
 
 function describeSource(source, labels) {
   if (source.rows?.length) {
-    return labels.source + ': ' + source.file + ' · ' + labels.rows + ' ' + source.rows.join(', ');
+    const name = source.file === 'Ansul Price List (1).xlsx' ? 'Lista Ansul' : source.file;
+    return labels.source + ': ' + name + ' · ' + labels.rows + ' ' + source.rows.join(', ');
   }
   if (!source.pages.length) return labels.source + ': ' + source.file;
   return labels.manual + ': ' + source.file + ' · ' + labels.pages + ' ' + source.pages.join(', ');
