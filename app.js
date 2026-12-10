@@ -19,7 +19,6 @@ const translations = {
     unavailable: 'El catálogo no está disponible. Vuelve a intentarlo.',
     secureContext: 'Abre el sitio por HTTPS o desde localhost.',
     locale: 'es-CL',
-    title: 'Estimaciones',
     heading: 'Consulta de estimaciones',
     intro: 'Ingresa la contraseña para abrir el catálogo.',
     help: '¿Sin contraseña? Solicítala a tu administrador.',
@@ -59,7 +58,6 @@ const translations = {
     unavailable: 'The catalog is unavailable. Try again.',
     secureContext: 'Open the site over HTTPS or from localhost.',
     locale: 'en-US',
-    title: 'Estimates',
     heading: 'Find an estimate',
     intro: 'Enter the password to open the catalog.',
     help: 'Need a password? Ask your administrator.',
@@ -317,9 +315,6 @@ function setLanguage(value) {
   t = translations[selected];
   language.value = selected;
   document.documentElement.lang = selected;
-  document.title = t.title;
-  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = t.title;
-  document.querySelector('#brand-title').textContent = t.title;
   document.querySelector('h1').textContent = t.heading;
   document.querySelector('#site-credit-es').hidden = selected !== 'es';
   document.querySelector('#site-credit-en').hidden = selected !== 'en';
